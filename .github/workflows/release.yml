@@ -6,7 +6,7 @@ on:
       - 'v*'
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
@@ -62,12 +62,16 @@ jobs:
           RUSTFLAGS: "-C strip=symbols"
 
       - name: Prepare artifact
+        env:
+          MATRIX_OS: ${{ matrix.os }}
+          RUST_TARGET: ${{ matrix.rust_target }}
+          BINARY_NAME: ${{ matrix.binary_name }}
         run: |
-          if [[ "${{ matrix.os }}" == "windows-latest" ]]; then
-            cp target/${{ matrix.rust_target }}/release/movefmt.exe ${{ matrix.binary_name }}
+          if [[ "${MATRIX_OS}" == "windows-latest" ]]; then
+            cp "target/${RUST_TARGET}/release/movefmt.exe" "${BINARY_NAME}"
           else
-            cp target/${{ matrix.rust_target }}/release/movefmt ${{ matrix.binary_name }}
-            chmod +x ${{ matrix.binary_name }}
+            cp "target/${RUST_TARGET}/release/movefmt" "${BINARY_NAME}"
+            chmod +x "${BINARY_NAME}"
           fi
         shell: bash
 
@@ -79,6 +83,8 @@ jobs:
 
   release:
     needs: build
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     steps:
       - name: Download all artifacts
